@@ -1,0 +1,651 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🎯 AI Interview Coach - Voice + Intelligence</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        .header {
+            text-align: center;
+            color: white;
+            padding: 40px 0;
+        }
+        
+        .header h1 {
+            font-size: 3em;
+            margin-bottom: 10px;
+            text-shadow: 3px 3px 6px rgba(0,0,0,0.3);
+        }
+        
+        .header p {
+            font-size: 1.2em;
+            opacity: 0.95;
+        }
+        
+        .badges {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+        
+        .badge {
+            background: rgba(255,255,255,0.25);
+            padding: 10px 20px;
+            border-radius: 25px;
+            font-size: 0.95em;
+            backdrop-filter: blur(10px);
+        }
+        
+        .main-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 20px;
+            margin-top: 20px;
+        }
+        
+        @media (max-width: 968px) {
+            .main-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        .card {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            padding: 30px;
+        }
+        
+        .interviewer-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 25px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .avatar-section {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+        
+        .avatar {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3em;
+            position: relative;
+            flex-shrink: 0;
+        }
+        
+        .avatar.speaking::after {
+            content: '';
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            border: 4px solid rgba(255,255,255,0.6);
+            animation: pulse 1.5s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { transform: scale(1); opacity: 1; }
+            100% { transform: scale(1.4); opacity: 0; }
+        }
+        
+        .avatar.thinking {
+            animation: think 1s ease-in-out infinite;
+        }
+        
+        @keyframes think {
+            0%, 100% { transform: rotate(-5deg); }
+            50% { transform: rotate(5deg); }
+        }
+        
+        .interviewer-info h2 {
+            margin: 0;
+            font-size: 1.8em;
+        }
+        
+        .interviewer-info p {
+            margin: 5px 0;
+            opacity: 0.95;
+        }
+        
+        .voice-selector {
+            margin-top: 15px;
+        }
+        
+        .voice-selector select {
+            padding: 10px 15px;
+            border-radius: 8px;
+            border: 2px solid rgba(255,255,255,0.3);
+            background: rgba(255,255,255,0.2);
+            color: white;
+            font-size: 1em;
+            cursor: pointer;
+            width: 100%;
+        }
+        
+        .voice-selector select option {
+            color: #333;
+        }
+        
+        .question-section {
+            margin: 20px 0;
+        }
+        
+        .question-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .difficulty {
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-weight: 700;
+            font-size: 0.9em;
+        }
+        
+        .difficulty-1 { background: #d1fae5; color: #065f46; }
+        .difficulty-2 { background: #fef3c7; color: #92400e; }
+        .difficulty-3 { background: #fee2e2; color: #991b1b; }
+        
+        .question-text {
+            font-size: 1.3em;
+            line-height: 1.7;
+            color: #1f2937;
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 12px;
+            border-left: 5px solid #667eea;
+        }
+        
+        .ai-chat-box {
+            background: #f0f4ff;
+            border: 2px solid #667eea;
+            border-radius: 12px;
+            padding: 20px;
+            margin: 20px 0;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+        
+        .chat-message {
+            margin: 15px 0;
+            padding: 12px 16px;
+            border-radius: 10px;
+            line-height: 1.6;
+        }
+        
+        .chat-message.user {
+            background: #667eea;
+            color: white;
+            margin-left: 40px;
+        }
+        
+        .chat-message.ai {
+            background: white;
+            border: 1px solid #e5e7eb;
+            margin-right: 40px;
+        }
+        
+        .chat-message.system {
+            background: #fef3c7;
+            border: 1px solid #fbbf24;
+            text-align: center;
+            font-style: italic;
+        }
+        
+        .input-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+        
+        .input-group input {
+            flex: 1;
+            padding: 12px 16px;
+            border: 2px solid #e5e7eb;
+            border-radius: 8px;
+            font-size: 1em;
+        }
+        
+        .input-group input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1em;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+        }
+        
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+        
+        .btn-success {
+            background: #10b981;
+            color: white;
+        }
+        
+        .btn-danger {
+            background: #ef4444;
+            color: white;
+        }
+        
+        .btn-secondary {
+            background: #6b7280;
+            color: white;
+        }
+        
+        .btn-outline {
+            background: transparent;
+            border: 2px solid #667eea;
+            color: #667eea;
+        }
+        
+        .btn-group {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin: 15px 0;
+        }
+        
+        .answer-box {
+            background: white;
+            border: 2px solid #e5e7eb;
+            border-radius: 12px;
+            padding: 20px;
+            margin: 15px 0;
+        }
+        
+        .answer-box h4 {
+            margin-bottom: 10px;
+            color: #667eea;
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 15px;
+        }
+        
+        .stat-box {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 12px;
+            text-align: center;
+            border-left: 5px solid #667eea;
+        }
+        
+        .stat-value {
+            font-size: 2em;
+            font-weight: 700;
+            color: #667eea;
+            margin: 10px 0;
+        }
+        
+        .stat-label {
+            font-size: 0.9em;
+            color: #6b7280;
+        }
+        
+        .ai-helper-card {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            color: white;
+        }
+        
+        .helper-options {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 10px;
+            margin-top: 15px;
+        }
+        
+        .helper-btn {
+            background: rgba(255,255,255,0.2);
+            color: white;
+            border: 2px solid rgba(255,255,255,0.3);
+            padding: 15px;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-align: left;
+            font-weight: 600;
+        }
+        
+        .helper-btn:hover {
+            background: rgba(255,255,255,0.3);
+            transform: translateX(5px);
+        }
+        
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255,255,255,0.3);
+            border-top-color: white;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        
+        .hidden {
+            display: none;
+        }
+        
+        .start-screen {
+            text-align: center;
+            padding: 60px 40px;
+        }
+        
+        .start-screen h2 {
+            color: #667eea;
+            font-size: 2.5em;
+            margin-bottom: 20px;
+        }
+        
+        .start-screen p {
+            font-size: 1.2em;
+            line-height: 1.8;
+            margin: 20px 0;
+            color: #4b5563;
+        }
+        
+        .feature-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin: 30px 0;
+        }
+        
+        .feature-box {
+            background: #f0f4ff;
+            padding: 20px;
+            border-radius: 12px;
+            text-align: center;
+        }
+        
+        .feature-box .icon {
+            font-size: 3em;
+            margin-bottom: 10px;
+        }
+        
+        .typing-indicator {
+            display: flex;
+            gap: 5px;
+            padding: 15px;
+        }
+        
+        .typing-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #667eea;
+            animation: typing 1.4s infinite;
+        }
+        
+        .typing-dot:nth-child(2) { animation-delay: 0.2s; }
+        .typing-dot:nth-child(3) { animation-delay: 0.4s; }
+        
+        @keyframes typing {
+            0%, 60%, 100% { transform: translateY(0); }
+            30% { transform: translateY(-10px); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎯 AI Interview Coach</h1>
+            <p>Voice-Powered • AI-Assisted • Quant Puzzles</p>
+            <div class="badges">
+                <div class="badge">🎙️ Deepgram Voice AI</div>
+                <div class="badge">🤖 OpenAI GPT-4o</div>
+                <div class="badge">📚 89 Questions</div>
+            </div>
+        </div>
+
+        <!-- Start Screen -->
+        <div id="startScreen" class="card start-screen">
+            <h2>Welcome to Your Personal AI Interview Coach!</h2>
+            <p>Practice quant puzzles with an AI interviewer that can:</p>
+            
+            <div class="feature-grid">
+                <div class="feature-box">
+                    <div class="icon">🗣️</div>
+                    <h3>Read Questions Aloud</h3>
+                    <p>Natural AI voice with 12 voice options</p>
+                </div>
+                <div class="feature-box">
+                    <div class="icon">💡</div>
+                    <h3>Intelligent Hints</h3>
+                    <p>Get AI-generated help & explanations</p>
+                </div>
+                <div class="feature-box">
+                    <div class="icon">💬</div>
+                    <h3>Chat with AI</h3>
+                    <p>Ask questions & get instant answers</p>
+                </div>
+                <div class="feature-box">
+                    <div class="icon">📊</div>
+                    <h3>Step-by-Step Solutions</h3>
+                    <p>Detailed breakdowns of every answer</p>
+                </div>
+            </div>
+
+            <div class="btn-group" style="justify-content: center; margin-top: 40px;">
+                <button class="btn btn-primary" onclick="startInterview()" style="font-size: 1.3em; padding: 18px 40px;">
+                    🚀 Start Interview
+                </button>
+            </div>
+        </div>
+
+        <!-- Main Interview Screen -->
+        <div id="interviewScreen" class="hidden">
+            <div class="main-grid">
+                <!-- Left Column: Question -->
+                <div>
+                    <div class="card">
+                        <!-- Interviewer -->
+                        <div class="interviewer-card">
+                            <div class="avatar-section">
+                                <div class="avatar" id="avatar">🎙️</div>
+                                <div class="interviewer-info">
+                                    <h2>AI Interview Coach</h2>
+                                    <p id="voiceLabel">Luna - Warm & Friendly</p>
+                                    <div class="voice-selector">
+                                        <select id="voiceSelect" onchange="changeVoice()">
+                                            <option value="aura-asteria-en">👩‍💼 Asteria - Professional</option>
+                                            <option value="aura-luna-en" selected>🌙 Luna - Warm & Friendly</option>
+                                            <option value="aura-stella-en">⭐ Stella - Energetic</option>
+                                            <option value="aura-athena-en">🦉 Athena - Confident</option>
+                                            <option value="aura-hera-en">👑 Hera - Authoritative</option>
+                                            <option value="aura-orion-en">🌟 Orion - Deep & Calm</option>
+                                            <option value="aura-arcas-en">🎯 Arcas - Clear</option>
+                                            <option value="aura-perseus-en">⚡ Perseus - Dynamic</option>
+                                            <option value="aura-angus-en">🎙️ Angus - Rich</option>
+                                            <option value="aura-orpheus-en">🎵 Orpheus - Smooth</option>
+                                            <option value="aura-helios-en">☀️ Helios - Bright</option>
+                                            <option value="aura-zeus-en">⚡ Zeus - Powerful</option>
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Question -->
+                        <div class="question-section">
+                            <div class="question-header">
+                                <h3 style="color: #667eea;">Question <span id="questionNum">1</span></h3>
+                                <span class="difficulty difficulty-1" id="difficultyBadge">Easy</span>
+                            </div>
+                            
+                            <div class="question-text" id="questionText">
+                                Loading question...
+                            </div>
+
+                            <div class="btn-group">
+                                <button class="btn btn-primary" onclick="speakQuestion()">
+                                    🔊 Read Question
+                                </button>
+                                <button class="btn btn-secondary" onclick="stopSpeaking()">
+                                    ⏹️ Stop
+                                </button>
+                                <button class="btn btn-success" onclick="showHint()">
+                                    💡 Show Hint
+                                </button>
+                                <button class="btn btn-success" onclick="showAnswer()">
+                                    ✅ Show Answer
+                                </button>
+                            </div>
+
+                            <!-- Hint & Answer -->
+                            <div class="answer-box hidden" id="hintBox">
+                                <h4>💡 Hint</h4>
+                                <p id="hintText"></p>
+                            </div>
+                            <div class="answer-box hidden" id="answerBox">
+                                <h4>✅ Answer</h4>
+                                <p id="answerText"></p>
+                                <button class="btn btn-outline" onclick="speakAnswer()" style="margin-top: 10px;">
+                                    🔊 Read Answer
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Navigation -->
+                        <div class="btn-group">
+                            <button class="btn btn-primary" onclick="nextQuestion()">
+                                ➡️ Next Question
+                            </button>
+                            <button class="btn btn-danger" onclick="endInterview()">
+                                🏁 End Interview
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Column: AI Helper & Stats -->
+                <div>
+                    <!-- Stats -->
+                    <div class="card" style="margin-bottom: 20px;">
+                        <h3 style="margin-bottom: 15px;">📊 Progress</h3>
+                        <div class="stats-grid">
+                            <div class="stat-box">
+                                <div class="stat-label">Current</div>
+                                <div class="stat-value" id="currentNumber">0</div>
+                            </div>
+                            <div class="stat-box">
+                                <div class="stat-label">Completed</div>
+                                <div class="stat-value" id="completedCount">0</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- AI Helper -->
+                    <div class="card ai-helper-card">
+                        <h3>🤖 AI Assistant</h3>
+                        <p style="margin: 10px 0; opacity: 0.95;">Need help? Click below or ask anything!</p>
+                        
+                        <div class="helper-options">
+                            <button class="helper-btn" onclick="askAI('explain')">
+                                📖 Explain this problem approach
+                            </button>
+                            <button class="helper-btn" onclick="askAI('similar')">
+                                🔍 Show similar problem patterns
+                            </button>
+                            <button class="helper-btn" onclick="askAI('breakdown')">
+                                📊 Break down step-by-step
+                            </button>
+                            <button class="helper-btn" onclick="askAI('common_mistakes')">
+                                ⚠️ Common mistakes to avoid
+                            </button>
+                        </div>
+
+                        <div class="input-group" style="margin-top: 15px;">
+                            <input 
+                                type="text" 
+                                id="chatInput" 
+                                placeholder="Ask me anything about this question..."
+                                onkeypress="if(event.key==='Enter') sendChat()"
+                            >
+                            <button class="btn btn-secondary" onclick="sendChat()">Send</button>
+                        </div>
+                    </div>
+
+                    <!-- Chat History -->
+                    <div class="card" style="margin-top: 20px;">
+                        <h3 style="margin-bottom: 15px;">💬 Chat</h3>
+                        <div class="ai-chat-box" id="chatBox">
+                            <div class="chat-message system">
+                                👋 Hi! I'm your AI coach. Ask me anything about the questions!
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Completion Screen -->
+        <div id="completionScreen" class="card hidden" style="text-align: center; padding: 60px;">
+            <h2 style="color: #667eea; font-size: 2.5em; margin-bottom: 20px;">🎉 Interview Complete!</h2>
+            <div class="stat-value" style="font-size: 4em; margin: 30px 0;" id="finalCount">0</div>
+            <p style="font-size: 1.3em; margin-bottom: 30px;">questions completed</p>
+            <button class="btn btn-primary" onclick="location.reload()" style="font-size: 1.2em; padding: 15px 40px;">
+                🔄 Start New Interview
+            </button>
+        </div>
+    </div>
+
+    <script src="questions.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
