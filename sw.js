@@ -1,18 +1,18 @@
-const CACHE = 'puzzle-coach-v2';
+const CACHE = 'puzzle-coach-v3';
 const ASSETS = [
-    './',
-    './index.html',
-    './app.js',
-    './questions.js',
-    './brainstellar-all.js',
-    './manifest.json',
-    './icons/icon-192.png',
-    './icons/icon-512.png'
+    'index.html',
+    'app.js',
+    'questions.js',
+    'brainstellar-all.js',
+    'icons/icon-192.png',
+    'icons/icon-512.png'
 ];
 
 self.addEventListener('install', (event) => {
     event.waitUntil(
-        caches.open(CACHE).then((cache) => cache.addAll(ASSETS)).then(() => self.skipWaiting())
+        caches.open(CACHE).then((cache) =>
+            cache.addAll(ASSETS.map((path) => new URL(path, self.location).href))
+        ).then(() => self.skipWaiting())
     );
 });
 

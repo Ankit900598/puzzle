@@ -744,9 +744,12 @@ function endInterview() {
 }
 
 function registerServiceWorker() {
-    if ('serviceWorker' in navigator) {
-        navigator.serviceWorker.register('./sw.js').catch(() => {});
-    }
+    if (!('serviceWorker' in navigator)) return;
+    const swUrl = new URL('sw.js', window.location.href).href;
+    const scope = new URL('./', window.location.href).href;
+    navigator.serviceWorker.register(swUrl, { scope }).catch((err) => {
+        console.warn('Service worker registration failed:', err);
+    });
 }
 
 function openSettings() {

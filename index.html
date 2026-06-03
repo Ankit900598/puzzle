@@ -7,7 +7,7 @@
     <meta name="description" content="Practice quant interview puzzles with AI voice coaching — filter by Easy, Medium, Hard, or Brainstellar-style topics.">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <link rel="manifest" href="manifest.json">
+    <!-- Manifest injected below for correct /puzzle/ paths on GitHub Pages -->
     <link rel="apple-touch-icon" href="icons/icon-192.png">
     <title>🎯 AI Interview Coach - Voice + Intelligence</title>
     <style>
@@ -684,13 +684,18 @@
                 <div class="badge">🎙️ Voice (Deepgram or phone TTS)</div>
                 <div class="badge">🤖 GPT-4o Coach</div>
                 <div class="badge" id="totalQuestionBadge">188 Questions</div>
-                <div class="badge">📱 Install as app</div>
+                <div class="badge" style="cursor:pointer;" onclick="installPwa()" title="Install on phone">📱 Install as app</div>
             </div>
         </div>
 
         <div id="installBanner" class="install-banner card">
-            <span>📱 Add to Home Screen for full-screen practice on your phone</span>
-            <button class="btn btn-secondary" onclick="document.getElementById('installBanner').classList.remove('visible')">Got it</button>
+            <div style="flex:1; min-width:200px;">
+                <strong>📱 Install on your phone</strong>
+                <p id="installIosHint" style="font-size:0.85em; margin-top:6px; display:none;">iPhone: open in <b>Safari</b> → Share → <b>Add to Home Screen</b></p>
+                <p id="installAndroidHint" style="font-size:0.85em; margin-top:6px; display:none;">Android: tap <b>Install App</b> below, or Chrome menu → Install app</p>
+            </div>
+            <button type="button" id="installAppBtn" class="btn btn-primary" style="display:none;" onclick="installPwa()">Install App</button>
+            <button type="button" class="btn btn-secondary" onclick="document.getElementById('installBanner').classList.remove('visible')">Got it</button>
         </div>
 
         <!-- Start Screen -->
@@ -963,15 +968,63 @@
     <script src="brainstellar-all.js"></script>
     <script src="app.js"></script>
     <script>
-        // PWA install hint on mobile
-        if (/Android|iPhone|iPad/i.test(navigator.userAgent) && !window.matchMedia('(display-mode: standalone)').matches) {
+        (function injectPwaManifest() {
+            const base = location.pathname.startsWith('/puzzle') ? '/puzzle' : '';
+            const manifest = {
+                name: 'AI Interview Coach',
+                short_name: 'Puzzle Coach',
+                description: 'Voice-powered quant puzzle interview practice',
+                start_url: base + '/index.html',
+                scope: base + '/',
+                id: base + '/index.html',
+                display: 'standalone',
+                background_color: '#667eea',
+                theme_color: '#667eea',
+                orientation: 'portrait-primary',
+                icons: [
+                    { src: base + '/icons/icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any maskable' },
+                    { src: base + '/icons/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any maskable' }
+                ]
+            };
+            const link = document.createElement('link');
+            link.rel = 'manifest';
+            link.href = URL.createObjectURL(new Blob([JSON.stringify(manifest)], { type: 'application/json' }));
+            document.head.appendChild(link);
+        })();
+
+        let deferredPrompt = null;
+
+        window.installPwa = async function () {
+            if (deferredPrompt) {
+                deferredPrompt.prompt();
+                await deferredPrompt.userChoice;
+                deferredPrompt = null;
+                return;
+            }
+            const ios = /iPhone|iPad/i.test(navigator.userAgent);
+            alert(ios
+                ? 'Safari → Share (square with arrow) → Add to Home Screen'
+                : 'Chrome menu (⋮) → Install app / Add to Home screen');
+        };
+
+        const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone;
+        const isMobile = /Android|iPhone|iPad/i.test(navigator.userAgent);
+
+        if (isMobile && !isStandalone) {
             document.getElementById('installBanner')?.classList.add('visible');
+            if (/iPhone|iPad/i.test(navigator.userAgent)) {
+                document.getElementById('installIosHint').style.display = 'block';
+            } else {
+                document.getElementById('installAndroidHint').style.display = 'block';
+            }
         }
-        let deferredPrompt;
+
         window.addEventListener('beforeinstallprompt', (e) => {
             e.preventDefault();
             deferredPrompt = e;
             document.getElementById('installBanner')?.classList.add('visible');
+            const btn = document.getElementById('installAppBtn');
+            if (btn) btn.style.display = 'inline-flex';
         });
     </script>
 </body>

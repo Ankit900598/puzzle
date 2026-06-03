@@ -1,17 +1,12 @@
 # Install on your phone
 
-## Live app
+## Live app (deployed ✅)
 
 **https://ankit900598.github.io/puzzle/**
 
-### One-time: turn on GitHub Pages (required once)
+Use the trailing slash, or open `/puzzle/index.html` directly.
 
-1. Open [github.com/Ankit900598/puzzle/settings/pages](https://github.com/Ankit900598/puzzle/settings/pages)
-2. Under **Build and deployment** → **Source**, choose **Deploy from a branch**
-3. Branch: **`gh-pages`** · Folder: **`/ (root)`** → **Save**
-4. Wait 1–3 minutes, then open the link above.
-
-(Alternatively: Source = **GitHub Actions** if the workflow `Deploy to GitHub Pages` is green in the Actions tab.)
+If you previously got 404, enable Pages once: [Settings → Pages](https://github.com/Ankit900598/puzzle/settings/pages) → **Deploy from branch** → **`gh-pages`** → **`/ (root)`** → Save.
 
 ## First-time setup on phone
 
