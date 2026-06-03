@@ -4,7 +4,14 @@
 
 **https://ankit900598.github.io/puzzle/**
 
-(After GitHub Pages deploy finishes — usually 1–3 minutes after push to `main`.)
+### One-time: turn on GitHub Pages (required once)
+
+1. Open [github.com/Ankit900598/puzzle/settings/pages](https://github.com/Ankit900598/puzzle/settings/pages)
+2. Under **Build and deployment** → **Source**, choose **Deploy from a branch**
+3. Branch: **`gh-pages`** · Folder: **`/ (root)`** → **Save**
+4. Wait 1–3 minutes, then open the link above.
+
+(Alternatively: Source = **GitHub Actions** if the workflow `Deploy to GitHub Pages` is green in the Actions tab.)
 
 ## First-time setup on phone
 
