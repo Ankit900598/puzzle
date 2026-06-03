@@ -24,17 +24,21 @@ Practice interview questions with an intelligent AI coach that speaks to you nat
 - Common mistakes to avoid
 - **Live chat** - ask anything!
 
-### 📚 **89 Quant Puzzles**
-- Classic interview questions
-- Difficulty levels: Easy, Medium, Hard
-- Complete solutions with explanations
-- Progress tracking
+### 📚 **188 Quant Puzzles**
+- 89 classic interview questions + **99 puzzles from [Brainstellar](https://brainstellar.com/)** (full site catalog)
+- Duplicates vs your original bank are removed automatically (2 skipped: **Half Time**, **Expected Breakup Length**)
+- Filter **Brainstellar only** / **Classics only** on the home screen
+- Filter by **Easy / Medium / Hard / Deadly**
+- Topics: Probability, Strategy, Discrete, Logic, Geometry, General
+- **Mixed mode** for random practice sessions
+- Complete solutions with hints
+- Progress saved in browser
 
 ### 💬 **Interactive Chat**
-- Ask the AI coach any question
-- Get instant explanations
-- AI responses are read aloud automatically
-- Chat history for each question
+- **Deepgram** reads questions & answers aloud; **STT** for voice questions when you're stuck
+- **OpenAI** for quick help or **Explain in detail** (full step-by-step)
+- **Paste screenshot** (Ctrl+V or 📋) — GPT-4o vision reads your work
+- **Copy** any AI reply; type or speak in the chat box
 
 ---
 
@@ -42,9 +46,15 @@ Practice interview questions with an intelligent AI coach that speaks to you nat
 
 ### Option 1: Open Locally
 1. Download or clone this repository
-2. Open `index.html` in your browser
-3. Click "Start Interview"
-4. That's it! No installation needed.
+2. Copy `app_local.example.js` → `app_local.js` and add your OpenAI key
+3. Open `index.html` in your browser (or use a local server)
+4. Choose difficulty + topic filters, then **Start Interview**
+
+### 📱 Install on your phone (PWA)
+1. Open the site in **Chrome (Android)** or **Safari (iPhone)**
+2. **Android:** Menu → *Install app* / *Add to Home screen*
+3. **iPhone:** Share → *Add to Home Screen*
+4. Opens full-screen like a native app; puzzle content works offline
 
 ### Option 2: Run with Local Server
 ```bash
@@ -87,19 +97,27 @@ npx http-server
 
 ## 🔑 API Keys Setup
 
-The app requires two API keys:
+Create **`app_local.js`** (gitignored) from the example file:
 
-### 1. Deepgram (Text-to-Speech)
-- Sign up at [deepgram.com](https://deepgram.com)
-- Get your API key from the console
-- Add to `app.js`: `const DEEPGRAM_API_KEY = 'your-key';`
+```bash
+cp app_local.example.js app_local.js
+```
 
-### 2. OpenAI (AI Chat)
-- Sign up at [platform.openai.com](https://platform.openai.com)
-- Generate an API key
-- Add to `app.js`: `const OPENAI_API_KEY = 'your-key';`
+```javascript
+window.APP_CONFIG = {
+    OPENAI_API_KEY: 'sk-...',      // required for AI coach
+    DEEPGRAM_API_KEY: ''           // optional — leave empty to use free phone/browser TTS
+};
+```
 
-> ⚠️ **Important:** Never commit your API keys to public repositories! Use environment variables in production.
+### Voice options
+| Provider | Best for | Notes |
+|----------|----------|-------|
+| **Browser TTS** (default if no Deepgram) | Mobile, zero cost | Built-in; quality varies by device |
+| **Deepgram Aura** | Premium natural voice | 12 voices; needs API key |
+| **OpenAI TTS** | Alternative premium voice | Can swap in later if you prefer one vendor |
+
+> ⚠️ **Never commit `app_local.js` or paste keys in GitHub issues.** Rotate keys if exposed.
 
 ---
 
@@ -117,11 +135,20 @@ The app requires two API keys:
 
 ```
 ai-interview-coach/
-├── index.html          # Main HTML file
-├── app.js              # Application logic & API calls
-├── questions.js        # Question database
-└── README.md           # This file
+├── index.html              # UI + PWA meta
+├── app.js                  # Logic, filters, APIs
+├── app_local.js            # Your keys (gitignored)
+├── app_local.example.js    # Template
+├── questions.js            # Core puzzle bank
+├── brainstellar-all.js     # Full Brainstellar import (run scripts/scrape_brainstellar.py to refresh)
+├── scripts/scrape_brainstellar.py
+├── manifest.json           # PWA install
+├── sw.js                   # Offline cache
+├── icons/                  # App icons
+└── README.md
 ```
+
+Puzzle inspiration also aligned with [Brainstellar](https://brainstellar.com/) albums (Easy, Medium, Hard, Probability, Strategy, etc.).
 
 ---
 
